@@ -11,6 +11,7 @@ Rust that uses just a few MB of RAM while it sits in the tray.
 <br>
 <a href="https://github.com/Tu2525/OpenCrosshair/releases/latest/download/OpenCrosshair-Setup.exe"><img src="https://img.shields.io/badge/%E2%AC%87%20Download-OpenCrosshair--Setup.exe-2ea44f?style=for-the-badge" alt="Download"></a>
 <a href="https://github.com/Tu2525/OpenCrosshair/releases/latest/download/OpenCrosshair.exe"><img src="https://img.shields.io/badge/Portable-OpenCrosshair.exe-555?style=for-the-badge" alt="Portable"></a>
+<a href="https://ko-fi.com/tu2525"><img src="https://img.shields.io/badge/Support-Ko--fi-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
 ![OpenCrosshair settings window](docs/crosshair.png)
@@ -217,6 +218,10 @@ git push origin v0.5.11
 GitHub Actions builds the release and attaches both exes. Installed copies check every six hours and update themselves.
 
 Releases are unsigned until code signing is set up, so Windows SmartScreen may warn about an unknown publisher. To turn signing on, apply to the SignPath Foundation's open-source program, create a project named `OpenCrosshair` with a `release-signing` policy, then add the repository secret `SIGNPATH_API_TOKEN` and the repository variable `SIGNPATH_ORGANIZATION_ID`. The release workflow signs the exe automatically once both are present.
+
+## Support
+
+OpenCrosshair is free and always will be. If it saved you a few minutes, you can [buy me a coffee on Ko-fi](https://ko-fi.com/tu2525). Totally optional.
 
 ## License
 

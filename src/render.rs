@@ -86,6 +86,25 @@ impl Masks {
         }
     }
 
+    /// Move everything half a pixel up and left (anti-aliased). Odd sizes sit on a pixel's
+    /// middle, half a pixel past the screen centre; this puts them exactly on it. The border is
+    /// always empty, so nothing falls off the edge.
+    fn shift_half(&mut self) {
+        let w = self.w as usize;
+        for v in [&mut self.fill, &mut self.line] {
+            for y in 0..w {
+                for x in 0..w - 1 {
+                    v[y * w + x] = (v[y * w + x] + v[y * w + x + 1]) / 2.0;
+                }
+            }
+            for y in 0..w - 1 {
+                for x in 0..w {
+                    v[y * w + x] = (v[y * w + x] + v[(y + 1) * w + x]) / 2.0;
+                }
+            }
+        }
+    }
+
     /// Half-open rect [x0,x1) x [y0,y1).
     fn rect(&mut self, x0: i32, y0: i32, x1: i32, y1: i32) {
         let o = self.o;
@@ -156,7 +175,7 @@ fn lines(c: &Crosshair) -> Image {
     } else {
         2
     };
-    let centre = (cx - basis / 2) as f32 + basis as f32 / 2.0;
+    let mut centre = (cx - basis / 2) as f32 + basis as f32 / 2.0;
     if c.dot || c.circle {
         for y in 0..w {
             for x in 0..w {
@@ -176,6 +195,11 @@ fn lines(c: &Crosshair) -> Image {
                 }
             }
         }
+    }
+
+    if centre.fract() != 0.0 {
+        m.shift_half();
+        centre -= 0.5;
     }
 
     let (fc, fa) = unit(c.color);
@@ -246,21 +270,9 @@ mod tests {
             };
             let img = render(&c);
             let (w, cx) = (img.w as isize, img.w as isize / 2);
-            // Axis: the corner before pixel cx for even thickness, pixel cx itself for odd.
-            let mirror = |i: isize| {
-                if t % 2 == 0 {
-                    2 * cx - 1 - i
-                } else {
-                    2 * cx - i
-                }
-            };
-            // ...which is what the image reports as its centre.
-            let axis = if t % 2 == 0 {
-                cx as f32
-            } else {
-                cx as f32 + 0.5
-            };
-            assert_eq!(img.centre, axis, "thickness {t}");
+            // Axis: always the corner before pixel cx (odd sizes are shifted half a pixel onto it).
+            let mirror = |i: isize| 2 * cx - 1 - i;
+            assert_eq!(img.centre, cx as f32, "thickness {t}");
             let at = |x: isize, y: isize| img.px[(y * w + x) as usize];
             for y in 0..w {
                 for x in 0..w {
